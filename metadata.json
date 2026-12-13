@@ -1,0 +1,6 @@
+{
+  "name": "SS Update",
+  "description": "Futuristic 2027 Sports & Weather live broadcast app with real-time Firestore sync, hidden Admin Broadcast Studio, AI domain guardrail, and public social engagement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

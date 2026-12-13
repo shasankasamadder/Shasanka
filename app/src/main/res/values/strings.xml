@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">SS Update</string>
+    <string name="app_tagline">Live Public Image Broadcasts</string>
+    <string name="no_internet_title">No Internet Connection</string>
+    <string name="no_internet_subtitle">SS Update requires an active internet connection. Offline browsing, posting, and account login are disabled.</string>
+    <string name="retry_connection">Retry</string>
+    <string name="update_required_title">Update Required</string>
+    <string name="update_now_cta">Update Now</string>
+    <string name="maintenance_title">Scheduled Maintenance</string>
+    <string name="maintenance_subtitle">SS Update is currently undergoing maintenance. Please check back shortly.</string>
+    <string name="tab_feed">Feed</string>
+    <string name="tab_create">Post</string>
+    <string name="tab_wallet">Wallet</string>
+    <string name="tab_account">Account</string>
+    <string name="cat_all">All</string>
+    <string name="empty_feed_title">No Posts Published Yet</string>
+    <string name="empty_feed_subtitle">Be the first verified creator to publish an image update across Politics, News, Personal Image, Weather, or Sports.</string>
+    <string name="auth_title">Welcome to SS Update</string>
+    <string name="auth_subtitle">Create or sign in to your verified account with Phone + SMS OTP. Private data is locked to this device with hardware AES-256-GCM encryption.</string>
+    <string name="ad_placeholder_label">AdMob Live-Ready Banner Slot</string>
+    <string name="wallet_title">Monetization &amp; Wallet</string>
+    <string name="owner_panel_title">Owner Maintenance Panel</string>
+</resources>

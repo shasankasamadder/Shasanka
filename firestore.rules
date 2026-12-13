@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// Reference Firestore Security Rules for SS Update v2.0
+// 1. Device-locked E2EE user vaults: ONLY the authenticated creator can read/write their own private document (even App Owner is blocked).
+// 2. Public 5-category image posts: Any Phone-OTP verified user can publish; Owner can moderate/delete abusive posts.
+// 3. Payout queue: Creator can queue ₹3,000 slab withdrawals; Cloud Function settles ₹2,000 Creator / ₹1,000 Owner split via RazorpayX/Cashfree.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAppOwner() {
+      return isSignedIn()
+        && request.auth.token.phone_number == "+918482020986";
+    }
+
+    function isValidPostCategory(cat) {
+      return cat in ["politics", "news", "personal_image", "weather_update", "sports_update"];
+    }
+
+    // Device-locked E2EE private user accounts — STRICTLY creator-only (App Owner CANNOT read or write)
+    match /users/{userId} {
+      allow read, create, update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // Public image-only posts across the 5 categories
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && isValidPostCategory(request.resource.data.category)
+        && request.resource.data.imageUrl is string
+        && request.resource.data.imageUrl.size() > 0
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0;
+      allow update: if isSignedIn() && request.auth.uid == resource.data.authorUid;
+      allow delete: if (isSignedIn() && request.auth.uid == resource.data.authorUid) || isAppOwner();
+    }
+
+    // Creator ₹3,000 UPI withdrawal payout queue (₹2,000 Creator / ₹1,000 Owner)
+    match /payout_queue/{payoutId} {
+      allow read: if isSignedIn() && (resource.data.creatorUid == request.auth.uid || isAppOwner());
+      allow create: if isSignedIn()
+        && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.grossAmountInr >= 3000
+        && (request.resource.data.grossAmountInr % 3000) == 0
+        && request.resource.data.creatorNetInr == (request.resource.data.grossAmountInr / 3000) * 2000
+        && request.resource.data.ownerFeeInr == (request.resource.data.grossAmountInr / 3000) * 1000;
+      allow update, delete: if false;
+    }
+
+    // App Owner Maintenance & Owner Revenue Config
+    match /app_maintenance/{docId} {
+      allow read: if true;
+      allow write: if isAppOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
